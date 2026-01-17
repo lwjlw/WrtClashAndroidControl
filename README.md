@@ -6,3 +6,6 @@
   "password": "password"
 }后重启应用，方可正常使用。
 如果你不能正常连接，退出重进是个好办法。
+在color os16中，如果无法获取储存权限，可以尝试在禁用权限监控后用adb执行以下命令
+**adb shell pm grant com.yourcompany.opc android.permission.WRITE_EXTERNAL_STORAGE**
+**adb shell pm grant com.yourcompany.opc android.permission.READ_EXTERNAL_STORAGE**
