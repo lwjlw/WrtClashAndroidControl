@@ -1,20 +1,41 @@
-一个简单的程序，使得你可以在局域网上便捷的控制路由器上openclash的开启状态。同时利用iperf3实现路由器到设备的测速.  
+# WrtClash
 
-初次启动程序会自动在"/storage/emulated/0/Android/data/com.lw5.opc/files/"目录下创建config.json配置文件，需按如下格式填入参数  
+在 Android 10 及以上设备上，通过 SSH 控制局域网内的 OpenClash。首页和快捷磁贴共用服务状态，操作反馈只在界面中显示，应用不调用 Toast。
 
-{
-  "host": "192.168.1.1",  
-  
-  "username": "root",  
-  
-  "password": "password"  
-  
-}
+## 安装和配置
 
-后重启应用，方可正常使用。如果你不能正常连接，退出重进是个好办法。  
+- 正式包名为 `com.lw5.opc`。调试构建名为「WrtClash 测试」，包名为 `com.lw5.opc.debug`，可与旧版并存。二者的配置和磁贴独立。旧版磁贴仍会弹提示，试用时请在控制中心将它换成测试版磁贴。
+- 在应用里填写地址、端口、账号和密码，或用系统文件选择器导入 JSON。无需存储、通知权限或 ADB 授权。若系统限制访问 Android/data，可直接在应用内填写。
+- 使用原包名和原签名升级时，如内部尚无配置，应用会尝试读取自身外部专属目录里的旧 config.json。保存后优先使用内部配置，不覆盖旧文件。
+- 为方便可信局域网内操作，密码仍以明文 JSON 保存在应用内部 noBackupFilesDir，SSH 不校验主机指纹。请只在可信网络和可信设备上使用，勿分享含真实密码的配置。
 
-在color os16中，如果无法获取储存权限，可以尝试在禁用权限监控后用adb执行以下命令  
+示例（port 可省略，默认为 22）
 
-~~~ ~~~
-adb shell pm grant com.lw5.opc android.permission.READ_EXTERNAL_STORAGE
-adb shell pm grant com.lw5.opc android.permission.WRITE_EXTERNAL_STORAGE
+```json
+{"host":"192.168.1.1","port":22,"username":"root","password":"替换为自己的密码"}
+```
+
+## 控制逻辑
+
+展开快捷面板只读缓存。状态超过 30 秒时，再次展开显示「点击检查并切换」。点击会先读取 /etc/init.d/openclash status。无法识别或与刚才显示的开关方向不符时，不执行写入。切换期间忽略重复点击，检查命令退出码并重新读取服务状态。首页可见时每 20 秒刷新，空闲约 60 秒关闭 SSH。
+
+## 测速
+
+路由器需有 iperf3，允许本机访问临时端口（30000–44999 中的一个随机端口）。每次经 SSH 启动一次性服务端，由 Android 设备发起单流测试。TCP 上传和反向下载各自独立，UDP 上行以 10 Mbps 测丢包和抖动，不代表带宽上限。每次约 5 秒。取消后服务端可能需要等待约 18 秒清理，只处理本次进程。
+
+## 构建与验证
+
+使用 JDK 17、Android SDK 36 和项目的 Gradle Wrapper。
+
+```sh
+sh gradlew assembleDebug testDebugUnitTest
+sh gradlew connectedDebugAndroidTest
+```
+
+设置 IPERF3_TEST_BIN 为本机 iperf3 绝对路径可启用回环测试。设备测试默认验证权限和外部存储拒绝时的内部读写。模拟 SSH 的集成测试仅在显式传入 mock=true 且已配置测试端点时运行。
+
+正式发布前还需在目标路由器验证 status 输出、服务启停、iperf3 版本和防火墙，并在目标系统上验证添加磁贴和旧版升级。
+
+## v1.2.0 安装说明
+
+GitHub 上的 v1.1.0 使用旧调试签名，v1.2.0 开始使用独立发布签名，无法直接覆盖安装。请先将旧配置备份到应用目录以外，或记下连接信息，再卸载旧版并安装新版。卸载会删除旧版专属目录。首次打开新版后可导入 JSON 或直接填写，随后重新添加快捷磁贴。

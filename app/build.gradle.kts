@@ -7,19 +7,26 @@ plugins {
 android {
     namespace = "com.lw5.opc"
     compileSdk = 36
+    packaging.resources.excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
 
     defaultConfig {
         applicationId = "com.lw5.opc"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.1.0"
+        versionCode = 2
+        versionName = "1.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            resValue("string", "launcher_name", "WrtClash 测试")
+        }
         release {
+            resValue("string", "launcher_name", "WrtClash")
+
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -56,16 +63,8 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-    implementation("androidx.appcompat:appcompat:1.6.1")
-    implementation("ch.ethz.ganymed:ganymed-ssh2:262")
-    implementation("com.jcraft:jsch:0.1.55")
-    implementation("androidx.constraintlayout:constraintlayout:2.1.4")
-    implementation("org.jetbrains.kotlin:kotlin-stdlib:1.9.0")
-    implementation("androidx.core:core-ktx:1.12.0")
+    implementation("com.github.mwiede:jsch:0.2.24")
     implementation("com.google.android.material:material:1.12.0")
-    implementation("org.jetbrains.kotlin:kotlin-stdlib:2.0.21")
-    implementation("androidx.appcompat:appcompat:1.7.1")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3") // 核心协程库
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3") // Android 特定调度器
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    testImplementation("org.json:json:20240303")
 }
